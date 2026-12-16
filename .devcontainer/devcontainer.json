@@ -1,0 +1,13 @@
+{
+  // VS Code: 왼쪽 아래 초록 버튼 → "Reopen in Container"
+  "name": "tb3_ops (ROS 2 Jazzy)",
+  "build": { "dockerfile": "../docker/ros.Dockerfile", "context": ".." },
+  "workspaceFolder": "/ws",
+  "workspaceMount": "source=${localWorkspaceFolder},target=/ws,type=bind",
+  "runArgs": ["--net=host", "-e", "ROS_DOMAIN_ID=30"],
+  "overrideCommand": true,
+  "customizations": {
+    "vscode": { "extensions": ["ms-python.python", "ms-iot.vscode-ros"] }
+  },
+  "postCreateCommand": "bash -c 'source /opt/ros/jazzy/setup.bash && colcon build --symlink-install'"
+}

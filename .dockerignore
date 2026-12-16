@@ -1,0 +1,10 @@
+# docker build 할 때 이미지로 보내지 않을 것
+.git
+build
+install
+log
+logs
+out
+**/__pycache__
+*.pt
+.env
