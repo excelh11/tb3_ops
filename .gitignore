@@ -1,0 +1,16 @@
+# colcon이 만드는 폴더 (소스가 아니라 결과물)
+build/
+install/
+log/
+# 파이썬 캐시
+__pycache__/
+*.pyc
+.pytest_cache/
+# 실행 기록과 AI 결과
+logs/
+out/
+*.csv
+# 모델 가중치(용량이 큼)
+*.pt
+# 비밀 정보
+.env
