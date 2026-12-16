@@ -8,3 +8,5 @@ TurtleBot3 순찰 프로그램(08번)을 팀이 함께 고치고, Docker로 묶�
 
     ros2 run tb3_patrol fake_robot
     ros2 run tb3_patrol patrol
+
+기본 순찰은 1바퀴입니다.
