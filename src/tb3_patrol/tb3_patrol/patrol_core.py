@@ -3,7 +3,6 @@
 네트워크도 로봇도 쓰지 않으므로 자동 테스트가 가장 쉬운 부분입니다.
 """
 import json
-import os
 import math
 
 RESULT_NAMES = {'SUCCEEDED': '도착', 'ABORTED': '실패', 'CANCELED': '취소'}
