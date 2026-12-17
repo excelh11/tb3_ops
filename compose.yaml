@@ -1,0 +1,34 @@
+# docker compose up -d  한 줄로 "가짜 로봇 + 순찰"을 함께 띄웁니다.
+# 어떤 이미지를 쓸지는 .env 파일(또는 환경변수)의 IMAGE, TAG 로 정합니다.
+services:
+  fake_robot:
+    build:
+      context: .
+      dockerfile: docker/ros.Dockerfile
+    image: ${IMAGE:-tb3_ops}:${TAG:-dev}
+    command: ros2 run tb3_patrol fake_robot
+    environment:
+      HOST: 0.0.0.0
+      FAKE_SPEED: "1.0"
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+  patrol:
+    image: ${IMAGE:-tb3_ops}:${TAG:-dev}
+    command: ros2 run tb3_patrol patrol
+    environment:
+      ROBOT_URL: http://fake_robot:8080
+      ROUNDS: "2"
+      STAY: "1"
+      LOG_FILE: /logs/patrol_log.csv
+    volumes:
+      - ./logs:/logs
+    depends_on:
+      fake_robot:
+        condition: service_healthy

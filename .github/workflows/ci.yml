@@ -1,0 +1,44 @@
+# 코드를 올리거나(push) PR을 만들 때마다 GitHub가 자동으로 실행하는 검사
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:                                   # 1단계: ROS 2 패키지 빌드 + 테스트
+    runs-on: ubuntu-24.04
+    container: ros:jazzy-ros-base         # 내 PC 대신 이 Docker 이미지 안에서 실행
+    steps:
+      - uses: actions/checkout@v4
+      - name: 필요한 프로그램 설치
+        run: |
+          apt-get update
+          apt-get install -y python3-flask python3-requests python3-pytest ros-jazzy-ament-flake8
+      - name: 빌드
+        shell: bash
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          colcon build
+      - name: 테스트
+        shell: bash
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          colcon test
+          colcon test-result --verbose
+
+  docker:                                 # 2단계: Docker 이미지가 만들어지고 실제로 도는지
+    needs: test                           # test가 통과해야 시작
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: 이미지 만들기
+        run: docker build -f docker/ros.Dockerfile -t tb3_ops:ci .
+      - name: 가짜 로봇 + 순찰 한 바퀴 (스모크 테스트)
+        run: |
+          mkdir -p logs
+          TAG=ci docker compose up -d --wait fake_robot
+          TAG=ci docker compose run --rm -e ROUNDS=1 -e STAY=0 patrol
+          grep -c 도착 logs/patrol_log.csv
+          TAG=ci docker compose down
